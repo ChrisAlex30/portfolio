@@ -1,65 +1,150 @@
-import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Download, ExternalLink, Clock } from "lucide-react";
+import { projects } from "@/data/projects";
+import { getAllPosts } from "@/lib/blog";
+import { TAG_COLORS, DEFAULT_TAG_COLOR } from "@/lib/blog-shared";
+
+const PAGE_TITLE = "Christopher Alexander — Backend-Focused Full Stack Engineer";
+const PAGE_DESCRIPTION =
+  "Backend-focused full stack engineer building with Node.js, AWS serverless (Lambda, API Gateway, Cognito), and distributed microservices.";
+
+export const metadata: Metadata = {
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  openGraph: {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: "/",
+    type: "website",
+    images: ["/opengraph-image"],
+  },
+  twitter: {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    images: ["/opengraph-image"],
+  },
+};
+
+const STACK = ["Node.js", "TypeScript", "AWS Lambda", "API Gateway", "Docker", "Next.js"];
+
+const featuredProjects = projects.filter((project) => project.featured);
+const latestPosts = getAllPosts().slice(0, 3);
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      {/* Hero */}
+      <section className="border-b border-zinc-800 pb-16 text-center">
+        <p className="mb-3 text-4xl font-medium text-zinc-50 md:text-5xl">
+          Christopher Alexander
+        </p>
+        <p className="mb-8 text-lg text-zinc-400 md:text-xl">
+          Backend-Focused Full Stack Engineer — Node.js · AWS Serverless · Microservices
+        </p>
+        <div className="flex flex-wrap justify-center gap-4">
+          <Link
+            href="/projects"
+            className="rounded-md bg-amber-400 px-6 py-3 text-base font-medium text-zinc-950 transition-colors hover:bg-amber-300"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
+            View projects
+          </Link>
           <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/resume.pdf"
+            className="flex items-center gap-2 rounded-md border border-zinc-700 px-6 py-3 text-base text-zinc-200 transition-colors hover:border-zinc-500"
           >
-            Documentation
+            <Download size={16} /> Download resume
           </a>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Featured projects */}
+      <section className="border-b border-zinc-800 py-12">
+        <p className="mb-6 text-sm uppercase tracking-wide text-zinc-500">
+          Featured projects
+        </p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {featuredProjects.map((project) => (
+            <Link
+              key={project.slug}
+              href={`/projects#${project.slug}`}
+              className="group rounded-xl border border-zinc-800 bg-zinc-900 p-6 transition-colors hover:border-zinc-700"
+            >
+              <div className="mb-2 flex items-start justify-between">
+                <p className="text-lg font-medium text-zinc-50">{project.name}</p>
+                <ExternalLink
+                  size={16}
+                  className="text-zinc-600 transition-colors group-hover:text-zinc-400"
+                />
+              </div>
+              <p className="mb-4 text-base leading-relaxed text-zinc-400">
+                {project.summary}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {project.stack.slice(0, 3).map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded border border-amber-400/10 bg-amber-400/10 px-2 py-0.5 text-sm text-amber-300"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Latest from the blog */}
+      <section className="border-b border-zinc-800 py-12">
+        <p className="mb-6 text-sm uppercase tracking-wide text-zinc-500">
+          Latest from the blog
+        </p>
+        <div
+          className={`grid gap-4 ${
+            latestPosts.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
+          {latestPosts.map((post) => (
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="rounded-xl border border-zinc-800 p-5 transition-colors hover:border-zinc-700"
+            >
+              <span
+                className={`rounded border px-2 py-0.5 text-sm ${
+                  TAG_COLORS[post.tags[0]] ?? DEFAULT_TAG_COLOR
+                }`}
+              >
+                {post.tags[0]}
+              </span>
+              <p className="mt-3 mb-2 text-lg font-medium leading-snug text-zinc-100">
+                {post.title}
+              </p>
+              <p className="flex items-center gap-1.5 text-sm text-zinc-500">
+                <Clock size={14} /> {post.readingTime}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Tech stack */}
+      <section className="py-12">
+        <p className="mb-6 text-sm uppercase tracking-wide text-zinc-500">
+          Tech stack
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {STACK.map((tech) => (
+            <span
+              key={tech}
+              className="rounded-md border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
