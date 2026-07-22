@@ -17,10 +17,10 @@ const CONNECT_LINKS = [
 export function Footer() {
   return (
     <footer className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 px-8 py-8">
-      <div className="flex flex-wrap justify-between gap-10">
+      <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-10">
         <div>
           <Logo className="mb-3 h-8 w-8 text-sm" />
-          <p className="max-w-[240px] text-sm leading-relaxed text-zinc-500">
+          <p className="text-sm leading-relaxed text-zinc-500 sm:max-w-[240px]">
             Open to remote roles across UAE, the Gulf, and Europe.
           </p>
         </div>

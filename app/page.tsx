@@ -36,22 +36,22 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="border-b border-zinc-800 pb-16 text-center">
-        <p className="mb-3 text-4xl font-medium text-zinc-50 md:text-5xl">
+        <p className="mb-3 text-3xl font-medium text-zinc-50 sm:text-4xl md:text-5xl">
           Christopher Alexander
         </p>
-        <p className="mb-8 text-lg text-zinc-400 md:text-xl">
+        <p className="mb-8 text-base text-zinc-400 sm:text-lg md:text-xl">
           Backend-Focused Full Stack Engineer — Node.js · AWS Serverless · Microservices
         </p>
-        <div className="flex flex-wrap justify-center gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
           <Link
             href="/projects"
-            className="rounded-md bg-amber-400 px-6 py-3 text-base font-medium text-zinc-950 transition-colors hover:bg-amber-300"
+            className="w-full rounded-md bg-amber-400 px-6 py-3 text-center text-base font-medium text-zinc-950 transition-colors hover:bg-amber-300 sm:w-auto"
           >
             View projects
           </Link>
           <a
             href="/resume.pdf"
-            className="flex items-center gap-2 rounded-md border border-zinc-700 px-6 py-3 text-base text-zinc-200 transition-colors hover:border-zinc-500"
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-zinc-700 px-6 py-3 text-base text-zinc-200 transition-colors hover:border-zinc-500 sm:w-auto"
           >
             <Download size={16} /> Download resume
           </a>
