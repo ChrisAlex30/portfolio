@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./icons";
 import { Logo } from "./Logo";
+import { CopyEmail } from "./CopyEmail";
 
 const SITE_LINKS = [
   { label: "Projects", href: "/projects" },
@@ -42,6 +42,7 @@ export function Footer() {
           <p className="mb-3 text-sm uppercase tracking-wide text-zinc-600">
             Connect
           </p>
+          <CopyEmail />
           {CONNECT_LINKS.map(({ label, href, icon: Icon }) => (
             <a
               key={label}
