@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Christopher Alexander — Portfolio & Blog
 
-## Getting Started
+Personal portfolio and technical blog, built to showcase backend-focused full
+stack engineering work with a particular focus on AWS serverless architecture
+and microservices.
 
-First, run the development server:
+**Live site:** [chrisalex.online](https://www.chrisalex.online)
+
+![Portfolio Live](docs/portfolio.png)
+
+## Tech stack
+
+- **Framework:** Next.js (App Router), TypeScript
+- **Styling:** Tailwind CSS
+- **Content:** MDX files in-repo (no CMS) — `gray-matter` for frontmatter,
+  syntax-highlighted code blocks for technical posts
+- **Deployment:** AWS Amplify Hosting, connected to this repo for CI/CD on push
+- **DNS:** GoDaddy (apex domain forwards to `www` via 302, since GoDaddy
+  doesn't support ANAME/ALIAS records at the root)
+
+## Features
+
+- **Home** — hero, featured project teasers, latest blog posts, tech stack,
+  fully responsive nav (hamburger menu below `md`) and footer
+- **Projects** (`/projects`) — full write-ups for each project with live/GitHub
+  links; home page project cards deep-link here via anchors
+  (`/projects#contact-book`, etc.) instead of duplicating content
+- **Blog** (`/blog`, `/blog/[slug]`) — MDX-powered posts on AWS Lambda,
+  serverless architecture, and microservices patterns, tied directly to the
+  real projects built and deployed from this portfolio
+- **About** (`/about`) — bio, career timeline, grouped skills, current
+  certification progress
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view it locally.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+/app                # App Router pages
+/components          # Shared components (Nav, Footer, etc.)
+/content/blog         # MDX blog posts
+/data/projects.ts      # Project data (name, stack, links, highlights)
+/public              # Static assets, resume PDF, favicons
+```
 
-## Learn More
+## Writing a new blog post
 
-To learn more about Next.js, take a look at the following resources:
+Add a new `.mdx` file to `/content/blog` with frontmatter:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```yaml
+---
+title: "Post title"
+date: "2026-09-01"
+tags: ["aws-lambda", "serverless"]
+summary: "One or two sentence summary for the blog list and SEO."
+---
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The post will automatically appear in `/blog` and in the Home page's latest
+posts section.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Connected to AWS Amplify Hosting via GitHub — pushes to `main` trigger an
+automatic build and deploy.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contact
+
+- [LinkedIn](https://linkedin.com/in/christopher-alexander-942496290)
+- [GitHub](https://github.com/ChrisAlex30)
+- Portfolio: [chrisalex.online](https://www.chrisalex.online)
