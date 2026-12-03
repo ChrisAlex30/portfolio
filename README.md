@@ -1,8 +1,7 @@
 # Christopher Alexander — Portfolio & Blog
 
-Personal portfolio and technical blog, built to showcase backend-focused full
-stack engineering work with a particular focus on AWS serverless architecture
-and microservices.
+Personal portfolio and technical blog of a Senior Full-Stack Engineer working on
+healthcare platforms, medical imaging workflows and cloud-connected backend systems.
 
 **Live site:** [chrisalex.online](https://www.chrisalex.online)
 
@@ -20,16 +19,15 @@ and microservices.
 
 ## Features
 
-- **Home** — hero, featured project teasers, latest blog posts, tech stack,
-  fully responsive nav (hamburger menu below `md`) and footer
-- **Projects** (`/projects`) — full write-ups for each project with live/GitHub
-  links; home page project cards deep-link here via anchors
-  (`/projects#contact-book`, etc.) instead of duplicating content
-- **Blog** (`/blog`, `/blog/[slug]`) — MDX-powered posts on AWS Lambda,
-  serverless architecture, and microservices patterns, tied directly to the
-  real projects built and deployed from this portfolio
-- **About** (`/about`) — bio, career timeline, grouped skills, current
-  certification progress
+- **Home** — hero, capability areas, featured projects, expertise, engineering
+  approach, supporting projects, latest articles and contact call to action
+- **Projects** (`/projects`) — featured case studies and supporting projects;
+  supporting projects keep their anchors (`/projects#contact-book`)
+- **Case studies** (`/projects/hospital-information-system`,
+  `/projects/dicom-pacs-centre`) — architecture, design decisions and status
+- **Blog** (`/blog`, `/blog/[slug]`) — MDX posts with topic and tag filtering
+- **About** and **Contact**
+- **SEO** — canonical URLs, Open Graph, JSON-LD, sitemap and robots
 
 ## Getting started
 
@@ -59,12 +57,17 @@ Add a new `.mdx` file to `/content/blog` with frontmatter:
 title: "Post title"
 date: "2026-09-01"
 tags: ["aws-lambda", "serverless"]
+category: "AWS & Cloud Systems" # one of CATEGORIES in lib/blog-shared.ts
+draft: true # remove to publish
 summary: "One or two sentence summary for the blog list and SEO."
 ---
 ```
 
-The post will automatically appear in `/blog` and in the Home page's latest
-posts section.
+Once `draft` is removed, the post appears in `/blog`, the sitemap and the Home
+page's latest articles. Planned topics are listed in `content/content-plan.md`.
+
+To show a real, anonymised project screenshot, put it in `/public` and set the
+project's `image` field in `data/projects.ts`.
 
 ## Deployment
 
@@ -73,6 +76,6 @@ automatic build and deploy.
 
 ## Contact
 
-- [LinkedIn](https://linkedin.com/in/christopher-alexander-942496290)
+- [LinkedIn](https://www.linkedin.com/in/chrisalex30/)
 - [GitHub](https://github.com/ChrisAlex30)
 - Portfolio: [chrisalex.online](https://www.chrisalex.online)

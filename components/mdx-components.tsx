@@ -43,6 +43,7 @@ export const mdxComponents: MDXComponents = {
   ),
   pre: (props: ComponentPropsWithoutRef<"pre">) => (
     <pre
+      tabIndex={0}
       className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm leading-relaxed"
       {...props}
     />

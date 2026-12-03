@@ -6,8 +6,7 @@ type IconProps = {
 export function GithubIcon({ size = 16, className }: IconProps) {
   return (
     <svg
-      role="img"
-      aria-label="GitHub"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       width={size}
       height={size}
@@ -22,8 +21,7 @@ export function GithubIcon({ size = 16, className }: IconProps) {
 export function LinkedinIcon({ size = 16, className }: IconProps) {
   return (
     <svg
-      role="img"
-      aria-label="LinkedIn"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       width={size}
       height={size}

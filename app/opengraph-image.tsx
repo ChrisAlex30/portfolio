@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+export const alt = "Christopher Alexander — Senior Full-Stack Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -48,7 +49,10 @@ export default function Image() {
             color: "#a1a1aa",
           }}
         >
-          Backend-Focused Full Stack Engineer — Node.js · AWS Serverless · Microservices
+          Senior Full-Stack Engineer
+        </div>
+        <div style={{ display: "flex", marginTop: 12, fontSize: 26, color: "#fbbf24" }}>
+          Healthcare Platforms · Backend Architecture · Cloud Systems
         </div>
       </div>
     ),

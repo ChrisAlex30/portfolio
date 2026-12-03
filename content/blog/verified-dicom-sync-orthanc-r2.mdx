@@ -1,0 +1,132 @@
+---
+title: "Verifying DICOM uploads: syncing studies from Orthanc to cloud storage"
+date: "2026-12-04"
+category: "DICOM & Medical Imaging"
+tags: ["dicom", "orthanc", "cloudflare-r2"]
+summary: "How my imaging sync worker checks every image by reading it back, publishes metadata only for complete studies, and copes with late images and failures."
+---
+
+Uploading a file and getting a success response is not the same as knowing the
+right bytes are stored. For medical images I wanted the stronger guarantee, so the
+sync worker in my [DICOM/PACS project](/projects/dicom-pacs-centre) treats an
+image as uploaded only after it has read it back and compared it.
+
+This post walks through that pipeline. The code samples are simplified to show the
+idea; they are not the project's source.
+
+## The shape of the system
+
+Orthanc receives images from the modality and owns their storage and index. Around
+it sit two separate processes:
+
+- an Express API for the application at the imaging centre
+- a sync worker that moves completed studies to the cloud
+
+Both talk to Orthanc through its REST API and share one SQLite application
+database. Only the worker holds the cloud credentials. Images go to Cloudflare R2,
+and study and instance records go to PostgreSQL on Neon.
+
+The worker keeps its queue in SQLite: one job per study and one item per image. A
+restart does not lose its place.
+
+## Wait until the study has settled
+
+A study does not arrive as one request. Images and series keep coming, so the
+worker queues a study only once Orthanc reports it stable. If more arrives later,
+the job goes back to waiting.
+
+## Upload, then prove it
+
+Each image goes through the same steps:
+
+1. Fetch the file from Orthanc.
+2. Check it against the MD5 Orthanc recorded for it.
+3. Upload it without overwriting anything.
+4. Read the whole object back.
+5. Compare its length and SHA-256 with what was sent.
+
+```ts
+async function uploadVerified(file: Buffer, orthancMd5: string, key: string) {
+  if (md5(file) !== orthancMd5) throw new SyncError("source_checksum_mismatch");
+
+  // Succeeds only if the key is free. An existing object is left alone.
+  await store.putIfAbsent(key, file);
+
+  // Check what is stored, not what the upload call reported.
+  const stored = await store.get(key);
+  if (!stored || stored.length !== file.length || sha256(stored) !== sha256(file)) {
+    throw new SyncError("verification_failed");
+  }
+}
+```
+
+The object key includes the content's SHA-256, so different bytes never compete
+for the same key. Never overwriting also makes a repeat safe: if an earlier attempt
+stored the object but stopped before recording it, the next attempt finds it there,
+reads it back and accepts it.
+
+## Publish only complete studies
+
+Metadata is published only when every image in the study has been verified. Study
+records, including the patient details from the scan, and instance records are
+written in a single database transaction.
+
+```ts
+await db.transaction(async (tx) => {
+  const updated = await tx.upsertStudyUnlessNewer(study);
+  if (!updated) throw new SyncError("newer_generation_exists");
+
+  await tx.upsertInstances(study.id, instances);
+  await tx.markCompleteIfCountMatches(study.id, instances.length);
+});
+```
+
+That transaction covers the database only. R2 and Neon do not commit together, and
+the design does not pretend they do. If publishing fails, the uploaded objects stay
+in R2. The worker has already recorded them as verified, so the retry goes straight
+to publishing instead of sending the images again.
+
+The same ordering has a cost: nothing automatically cleans up objects that are left
+unreferenced.
+
+## Late images and generations
+
+A study that was synchronized once is not necessarily finished. When a late image
+arrives, the job returns to waiting, and after Orthanc reports the study stable it
+is queued again.
+
+The worker then takes a fresh list of the study's images as a new generation.
+Images already verified are reused, so only new or changed ones are uploaded. The
+cloud refuses to replace a newer generation with an older one.
+
+## Not every failure is the same
+
+Failed work is retried with exponential backoff: 30 seconds at first, doubling to at
+most one hour, with some jitter.
+
+```ts
+function retryDelayMs(attempts: number, random = Math.random) {
+  const base = Math.min(3_600_000, 30_000 * 2 ** (attempts - 1));
+  return Math.round(base * (0.8 + 0.4 * random())); // about ±20%
+}
+```
+
+The kind of failure decides what happens next:
+
+- **Something is unavailable** (Orthanc, R2 or the database): keep retrying.
+- **An integrity check keeps failing:** stop after five attempts, mark the job
+  failed and wait for an administrator to request a retry.
+- **The study changed underneath the worker:** queue it again from its current
+  images.
+
+Retrying an outage forever is reasonable because it is expected to end. Retrying a
+checksum mismatch forever would only hide a problem someone needs to look at.
+
+## What I take from it
+
+- Verify what is stored, not what the client believes it sent.
+- Make every step safe to repeat.
+- Be explicit about which writes are atomic and which are only ordered.
+- Separate failures that heal on their own from failures that need a person.
+
+Automated tests for the pipeline use synthetic DICOM data.

@@ -28,22 +28,24 @@ function loadPost(slug: string): { meta: PostMeta; content: string } {
   };
 }
 
-export function getAllPostSlugs(): string[] {
+/** Published posts only, newest first. */
+export function getAllPosts(): PostMeta[] {
   return fs
     .readdirSync(BLOG_DIR)
     .filter((file) => file.endsWith(".mdx"))
-    .map((file) => file.replace(/\.mdx$/, ""));
+    .map((file) => loadPost(file.replace(/\.mdx$/, "")).meta)
+    .filter((post) => !post.draft)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
-export function getAllPosts(): PostMeta[] {
-  return getAllPostSlugs()
-    .map((slug) => loadPost(slug).meta)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+export function getAllPostSlugs(): string[] {
+  return getAllPosts().map((post) => post.slug);
 }
 
 export function getPostBySlug(slug: string): { meta: PostMeta; content: string } | null {
   try {
-    return loadPost(slug);
+    const post = loadPost(slug);
+    return post.meta.draft ? null : post;
   } catch {
     return null;
   }

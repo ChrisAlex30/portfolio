@@ -1,8 +1,22 @@
+export const CATEGORIES = [
+  "Healthcare Engineering",
+  "DICOM & Medical Imaging",
+  "Backend Architecture",
+  "AWS & Cloud Systems",
+  "Distributed Systems",
+  "TypeScript Engineering",
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+
 export type PostFrontmatter = {
   title: string;
   date: string;
   tags: string[];
   summary: string;
+  category: Category;
+  /** Drafts are left out of listings, routes and the sitemap. */
+  draft?: boolean;
 };
 
 export type PostMeta = PostFrontmatter & {
